@@ -24,13 +24,16 @@ Fire Chart(이하 "앱")는 개인 개발자 code_and_question이 배포하는 W
 
 | 무엇 | 어디 |
 | --- | --- |
-| 작업 중인 차트와 설정의 자동 저장, 창의 위치 | `%APPDATA%\Fire Chart` |
-| AI 연결 설정(작업 폴더의 위치) | `%APPDATA%\Fire Chart\ai-settings.json` |
-| AI 작업 폴더: AI 도구가 차트를 만들 때 읽고 쓰는 표와 그림 | 기본값 `문서\Fire Chart AI`(사용자가 바꿀 수 있음) |
+| 작업 중인 차트와 설정의 자동 저장(올린 그림 포함), 창의 위치, AI 연결 설정(작업 폴더의 위치), 앱 안 AI 설정(Ollama 주소와 모델 이름), 시작 화면의 언어, 화면을 그리는 엔진(Chromium)의 작업 파일(캐시 등) | `%APPDATA%\Fire Chart` |
+| AI 작업 폴더: AI 도구와 앱 안 AI가 차트를 만들 때 읽고 쓰는 표와 그림 | 기본값 `문서\Fire Chart AI`(사용자가 바꿀 수 있음) |
+| 잠깐 쓰는 작업 폴더: AI 도구가 Fire Chart로 차트를 그리거나 앱 안 AI가 일할 때 쓰는 폴더. 실행 파일 하나로 된 판(포터블)은 실행할 때마다 프로그램 파일을 이곳에 풉니다 | Windows 임시 폴더(`%TEMP%`) |
+| 외부 AI 도구에 등록한 Fire Chart: [연결]을 누르면 Claude Code나 Codex가 자기 설정 파일에 Fire Chart의 차트 도구를 기록하고, [해제]를 누르면 지웁니다 | 그 AI 도구의 설정 파일 |
 | 사용자가 저장하거나 내보낸 파일 | 사용자가 고른 곳 |
 
-Microsoft Store에서 받은 앱은 Windows가 `%APPDATA%` 아래의 파일을 앱 전용 폴더에
-대신 저장할 수 있습니다. 이 경우에도 파일은 사용자의 PC에 있습니다.
+Microsoft Store에서 받은 앱은 zip판이나 설치판이 만든 `%APPDATA%\Fire Chart` 폴더가
+있으면 그 폴더를 씁니다. 없으면 Windows가 `%APPDATA%` 아래에 쓰는 파일을 앱 전용
+폴더(`%LOCALAPPDATA%\Packages` 아래)에 대신 저장하고, 앱을 제거할 때 함께 지웁니다.
+어느 경우에도 파일은 사용자의 PC에 있습니다.
 
 ## 3. 인터넷 연결
 
@@ -44,8 +47,8 @@ Microsoft Store에서 받은 앱은 Windows가 `%APPDATA%` 아래의 파일을 �
   자기 서비스로 보낼 수 있습니다. 이 정보는 그 도구를 제공하는 회사(Anthropic,
   OpenAI)의 개인정보처리방침에 따라 처리됩니다. AI 도구는 Fire Chart를 통해서는
   사용자가 고른 작업 폴더 안의 파일만 읽고 쓸 수 있습니다.
-- **앱 안의 AI(Ollama, 선택)**: 앱은 사용자의 PC에서 실행되는 Ollama(`127.0.0.1`)에만
-  연결합니다. 다른 컴퓨터의 주소와 클라우드 모델은 거절합니다. 모델을 내려받는 일은
+- **앱 안의 AI(Ollama, 선택)**: 앱은 사용자의 PC에서 실행되는 Ollama(`localhost`,
+  `127.0.0.1`, `[::1]`)에만 연결합니다. 다른 컴퓨터의 주소와 클라우드 모델은 거절합니다. 모델을 내려받는 일은
   Ollama가 하며, Ollama의 정책을 따릅니다.
 - **Microsoft Store**: 앱의 설치와 업데이트는 Microsoft Store가 합니다. Microsoft는
   자기 개인정보처리방침에 따라 정보를 처리하며, 개발자에게 설치 수, 평점, 앱 오류 같은
@@ -53,8 +56,12 @@ Microsoft Store에서 받은 앱은 Windows가 `%APPDATA%` 아래의 파일을 �
 
 ## 4. 앱이 쓰는 권한
 
-- **클립보드**: 사용자가 차트 그림 복사를 누를 때 그림을 쓰기만 합니다. 클립보드의
-  내용을 읽지 않습니다.
+- **클립보드**
+  - 쓰기: 사용자가 복사를 누를 때만 씁니다. 차트 그림, 그리고 AI 연결 화면의 예시
+    요청 문장입니다.
+  - 읽기: 사용자가 Ctrl+V로 붙여 넣을 때 붙여 넣은 내용을 읽습니다. 예를 들어
+    [데이터 불러오기] 창에 엑셀에서 복사한 칸을 붙여 넣으면 그 글자를 표로 읽습니다. 앱이 스스로
+    클립보드를 읽는 일은 없습니다.
 - **PC 글꼴**: 사용자가 PC에 설치된 글꼴을 쓸 때 글꼴 목록과 글꼴 파일을 PC 안에서
   읽습니다. 밖으로 보내지 않습니다.
 - 카메라, 마이크, 위치, 알림 같은 다른 권한은 쓰지 않습니다.
@@ -96,13 +103,16 @@ Everything the app stores is on your PC, and you can delete it yourself at any t
 
 | What | Where |
 | --- | --- |
-| Autosave of the chart in progress and its settings; the window's position | `%APPDATA%\Fire Chart` |
-| AI connection settings (where the work folder is) | `%APPDATA%\Fire Chart\ai-settings.json` |
-| The AI work folder: tables and pictures an AI tool reads and writes to make charts | `Documents\Fire Chart AI` by default (you can change it) |
+| Autosave of the chart in progress and its settings (pictures you added included); the window's position; AI connection settings (where the work folder is); settings of the AI inside the app (Ollama's address and the model's name); the start screen's language; working files of the engine that draws the screens (Chromium), such as caches | `%APPDATA%\Fire Chart` |
+| The AI work folder: tables and pictures an AI tool or the AI inside the app reads and writes to make charts | `Documents\Fire Chart AI` by default (you can change it) |
+| Short-lived working folders: used while an AI tool draws a chart with Fire Chart or the AI inside the app works. The single-file (portable) edition unpacks its program files here at every start | The Windows temporary folder (`%TEMP%`) |
+| Fire Chart registered with an outside AI tool: when you press [Connect], Claude Code or Codex records Fire Chart's chart tools in its own settings file; [Disconnect] removes them | That AI tool's settings file |
 | Files you save or export | Where you choose |
 
-For the app from the Microsoft Store, Windows may store files under `%APPDATA%` in a
-folder of the app's own instead. They are still on your PC.
+The app from the Microsoft Store uses the `%APPDATA%\Fire Chart` folder if the zip or
+installer edition made one. Otherwise Windows stores what it writes under `%APPDATA%` in a
+folder of the app's own (under `%LOCALAPPDATA%\Packages`) and deletes it when the app is
+uninstalled. Either way, the files are on your PC.
 
 ## 3. Internet connections
 
@@ -118,7 +128,7 @@ service you choose takes part:
   Through Fire Chart, an AI tool can read and write only files inside the work folder you
   chose.
 - **The AI inside the app (Ollama, optional)**: the app connects only to Ollama running on
-  your PC (`127.0.0.1`). It refuses addresses of other computers and cloud models.
+  your PC (`localhost`, `127.0.0.1`, `[::1]`). It refuses addresses of other computers and cloud models.
   Downloading models is done by Ollama, under Ollama's policies.
 - **Microsoft Store**: the Microsoft Store installs and updates the app. Microsoft handles
   information under its own privacy statement and may give the developer aggregate
@@ -126,8 +136,12 @@ service you choose takes part:
 
 ## 4. Permissions the app uses
 
-- **Clipboard**: the app only writes a picture when you press to copy a chart's picture.
-  It does not read the clipboard.
+- **Clipboard**
+  - Writing: only when you press to copy: a chart's picture, and the example requests on
+    the AI connection screen.
+  - Reading: when you paste with Ctrl+V, the app reads what you pasted. For example, cells
+    copied from Excel and pasted into the [Import data] window are read as a table. The app
+    never reads the clipboard on its own.
 - **PC fonts**: when you use fonts installed on your PC, the app reads the font list and
   font files on your PC. It sends them nowhere.
 - The app uses no other permission, such as the camera, microphone, location or
